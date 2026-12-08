@@ -1,8 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import { ArrowRight, Search, ShieldCheck, Layers, Globe2 } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
+import { TEN_COMPANIES } from "@/lib/ten-companies";
 import { CompanyCard } from "@/components/company-card";
 import { PILLARS } from "@/lib/score";
 import { overlayCardScores } from "./companies";
@@ -21,46 +20,25 @@ export const Route = createFileRoute("/")({
 function Home() {
   const [q, setQ] = useState("");
 
-  const { data: top } = useQuery({
-    queryKey: ["top-companies"],
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from("companies")
-        .select("slug,name,ticker,industry,country,overall_score")
-        .order("overall_score", { ascending: false });
-      if (error) throw error;
-      return data ?? [];
-    },
-  });
-
-  // Top six of the ten real companies, ranked by the overlaid card scores.
-  // (The DB-side limit was dropped: real rows carry NULL scores, so a DB-side
-  // limit/sort would return an arbitrary subset of the ten.)
+  // Top six of the ten scored companies, from code — never blank.
   const topCompanies = useMemo(
     () =>
-      overlayCardScores(top ?? [])
+      overlayCardScores(TEN_COMPANIES)
         .sort((a, b) => Number(b.overall_score ?? 0) - Number(a.overall_score ?? 0))
         .slice(0, 6),
-    [top],
+    [],
   );
 
-  const { data: searchResults } = useQuery({
-    queryKey: ["search", q],
-    enabled: q.length > 1,
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from("companies")
-        .select("slug,name,ticker,industry,country,overall_score")
-        .or(`name.ilike.%${q}%,ticker.ilike.%${q}%,industry.ilike.%${q}%`)
-        .order("overall_score", { ascending: false })
-        .limit(8);
-      if (error) throw error;
-      return data ?? [];
-    },
-  });
-
-  // Search shows only the ten real companies, with card scores overlaid.
-  const searchRows = useMemo(() => overlayCardScores(searchResults ?? []), [searchResults]);
+  const searchRows = useMemo(() => {
+    if (q.length <= 1) return [];
+    const Q = q.toLowerCase();
+    return overlayCardScores(TEN_COMPANIES).filter(
+      (r) =>
+        r.name.toLowerCase().includes(Q) ||
+        r.ticker.toLowerCase().includes(Q) ||
+        r.industry.toLowerCase().includes(Q),
+    );
+  }, [q]);
 
   return (
     <>

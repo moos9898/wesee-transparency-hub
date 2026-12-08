@@ -1,8 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import { Search } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
+import { TEN_COMPANIES } from "@/lib/ten-companies";
 import { CompanyCard } from "@/components/company-card";
 import { COMPANY_CARDS } from "@/lib/company-cards/amazon";
 
@@ -46,19 +45,10 @@ function CompaniesPage() {
   const [coverage, setCoverage] = useState<"all" | "scored" | "partial">("all");
   const [sort, setSort] = useState<"score" | "name">("score");
 
-  const { data, isLoading } = useQuery({
-    queryKey: ["companies"],
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from("companies")
-        .select("slug,name,ticker,industry,country,overall_score")
-        .order("overall_score", { ascending: false });
-      if (error) throw error;
-      return (data ?? []) as Row[];
-    },
-  });
-
-  const rows = useMemo(() => overlayCardScores(data ?? []), [data]);
+  // Rendered from code (identity + card scores), not the database, so the
+  // index never goes blank when the DB is unreachable.
+  const isLoading = false;
+  const rows = useMemo(() => overlayCardScores(TEN_COMPANIES as Row[]), []);
 
   const industries = useMemo(() => {
     const s = new Set<string>();

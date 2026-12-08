@@ -25,6 +25,7 @@ import { hasRealEvidence } from "@/lib/methodology/evidence";
 import { DemoDataBanner } from "@/components/demo-data-banner";
 import { COMPANY_CARDS, FACTOR_STATUS_LABEL, type CompanyCard, type CardPillar, type StepBlock } from "@/lib/company-cards/amazon";
 import { renderLinkedText } from "@/lib/linked-text";
+import { TEN_COMPANIES } from "@/lib/ten-companies";
 
 function StepLines({ block }: { block: StepBlock }) {
   return (
@@ -154,17 +155,43 @@ function CompanyPage() {
   const { data: all, isLoading, error } = useQuery({
     queryKey: ["companies-all"],
     queryFn: async () => {
-      const { data, error } = await supabase.from("companies").select("*");
-      if (error) throw error;
-      return data ?? [];
+      try {
+        const { data, error } = await supabase.from("companies").select("*");
+        if (error) return [];
+        return data ?? [];
+      } catch {
+        return [];
+      }
     },
   });
 
   if (isLoading) {
     return <div className="mx-auto max-w-6xl px-4 py-20 text-muted-foreground">Loading…</div>;
   }
-  const data = (all ?? []).find((c) => c.slug === slug);
-  if (error || !data) {
+  // Fallback: identity + card scores from code, so a scored company's page
+  // renders even when the database is unreachable or empty.
+  const fallbackAll = TEN_COMPANIES.map((c) => {
+    const card = COMPANY_CARDS[c.slug];
+    const pillarScores = Object.fromEntries(
+      PILLARS.map((pl) => [pl.key, card?.pillars[pl.key]?.score ?? null]),
+    );
+    return {
+      ...c,
+      sector: c.industry,
+      description: "",
+      headquarters: "United States",
+      employees: null as number | null,
+      founded: null as number | null,
+      pillar_notes: null,
+      ...pillarScores,
+    };
+  });
+  const effectiveAll =
+    (all ?? []).some((c) => c.slug === slug) ? (all ?? []) : fallbackAll;
+  const data = effectiveAll.find((c) => c.slug === slug) as
+    | (typeof fallbackAll)[number]
+    | undefined;
+  if (!data) {
     return <div className="mx-auto max-w-6xl px-4 py-20 text-muted-foreground">Company not found.</div>;
   }
 
@@ -195,7 +222,7 @@ function CompanyPage() {
   const penalties = [...ranked].filter((r) => r.scored && r.value < 60).sort((a, b) => a.weighted - b.weighted).slice(0, 3);
 
   // Comparisons — only among fully-scored companies
-  const scoredCompanies = (all ?? []).filter((c) => c.overall_score != null);
+  const scoredCompanies = effectiveAll.filter((c) => c.overall_score != null);
   const industryPeers = scoredCompanies.filter((c) => c.industry === data.industry);
   const industryAvg = industryPeers.length
     ? industryPeers.reduce((s, c) => s + Number(c.overall_score), 0) / industryPeers.length
