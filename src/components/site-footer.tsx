@@ -1,4 +1,5 @@
 import { Link } from "@tanstack/react-router";
+import { ShareButtons } from "@/components/share-buttons";
 
 export function SiteFooter() {
   return (
@@ -9,6 +10,7 @@ export function SiteFooter() {
           <p className="mt-2 text-sm text-muted-foreground">
             U.S. corporate transparency & economic contribution.
           </p>
+          <ShareButtons />
         </div>
         <FooterCol title="Platform" links={[
           { to: "/companies", label: "Companies" },
