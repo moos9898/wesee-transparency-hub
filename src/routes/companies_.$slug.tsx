@@ -1050,7 +1050,10 @@ function ComparisonCard({
   sublabel?: string;
   linkSlug?: string;
 }) {
-  const delta = self - value;
+  // Delta is the comparison figure relative to this company, matching the
+  // "vs this company" label (e.g. an industry average below this company
+  // reads negative). Colour still reflects whether this company is ahead.
+  const delta = value - self;
   const color = scoreColor(value);
   const body = (
     <div className="group rounded-xl border border-border bg-card p-5 transition hover:border-primary/40 hover:bg-accent/30">
@@ -1061,7 +1064,7 @@ function ComparisonCard({
         <span className="font-display text-3xl font-semibold tabular-nums" style={{ color }}>
           {value.toFixed(1)}
         </span>
-        <span className={`text-xs font-medium tabular-nums ${delta >= 0 ? "text-emerald-400" : "text-orange-400"}`}>
+        <span className={`text-xs font-medium tabular-nums ${delta <= 0 ? "text-emerald-400" : "text-orange-400"}`}>
           {delta >= 0 ? "+" : ""}{delta.toFixed(1)} vs this company
         </span>
       </div>
