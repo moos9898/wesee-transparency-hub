@@ -140,13 +140,32 @@ function CardSources({ card }: { card: CompanyCard }) {
 
 export const Route = createFileRoute("/companies_/$slug")({
   component: CompanyPage,
-  head: ({ params }) => ({
-    meta: [
-      { title: `${params.slug} — WeSee Transparency Score` },
-      { name: "description", content: `Transparency score, methodology, and pillar breakdown for ${params.slug}.` },
-    ],
-    links: [{ rel: "canonical", href: `/companies/${params.slug}` }],
-  }),
+  head: ({ params }) => {
+    const company = TEN_COMPANIES.find((c) => c.slug === params.slug);
+    const name = company?.name ?? params.slug;
+    const score = company ? ` — ${company.overall_score}/100` : "";
+    const title = `${name}${score} — WeSee Transparency Score`;
+    const description = company
+      ? `${name} scores ${company.overall_score}/100 on the WeSee Transparency Index: worker pay, U.S. jobs, layoffs, jobs moved abroad, CEO pay, lobbying and taxes, under the same published rules for every company, with every number linked to its source.`
+      : `Transparency score, methodology, and pillar breakdown for ${name}.`;
+    const url = `https://wesee-transparency-hub.vercel.app/companies/${params.slug}`;
+    return {
+      meta: [
+        { title },
+        { name: "description", content: description },
+        { property: "og:title", content: title },
+        { property: "og:description", content: description },
+        { property: "og:type", content: "website" },
+        { property: "og:url", content: url },
+        { property: "og:image", content: "https://wesee-transparency-hub.vercel.app/og-image.svg" },
+        { name: "twitter:card", content: "summary_large_image" },
+        { name: "twitter:title", content: title },
+        { name: "twitter:description", content: description },
+        { name: "twitter:image", content: "https://wesee-transparency-hub.vercel.app/og-image.svg" },
+      ],
+      links: [{ rel: "canonical", href: url }],
+    };
+  },
 });
 
 function CompanyPage() {
