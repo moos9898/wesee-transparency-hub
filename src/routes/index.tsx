@@ -14,6 +14,7 @@ export const Route = createFileRoute("/")({
       { title: "WeSee — U.S. Corporate Transparency & Economic Contribution" },
       { name: "description", content: "WeSee measures how much major companies reinvest into the American economy, workforce, and communities — analytical, neutral, and data-driven." },
     ],
+    links: [{ rel: "canonical", href: "https://wesee-transparency-hub.vercel.app/" }],
   }),
 });
 

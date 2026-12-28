@@ -85,7 +85,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "twitter:image", content: "https://wesee-transparency-hub.vercel.app/og-image.svg" },
       { name: "twitter:image:alt", content: "WeSee — How much do they give back to America? Companies scored 0-100. Every number traces to its source." },
     ],
-    links: [{ rel: "stylesheet", href: appCss }, { rel: "canonical", href: "https://wesee-transparency-hub.vercel.app/" }],
+    links: [{ rel: "stylesheet", href: appCss }],
   }),
   shellComponent: RootShell,
   component: RootComponent,
