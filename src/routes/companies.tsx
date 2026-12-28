@@ -28,9 +28,23 @@ export const Route = createFileRoute("/companies")({
   head: () => ({
     meta: [
       { title: "Companies — WeSee Transparency Index" },
-      { name: "description", content: "Browse and search the WeSee transparency index across industries and regions." },
+      { name: "description", content: "10 U.S.-operating companies scored 0–100 across nine contribution pillars: worker pay, U.S. jobs, layoffs, jobs moved abroad, CEO pay, lobbying and taxes. Same published rules for every company, every number linked to its source." },
+      { property: "og:title", content: "Companies — WeSee Transparency Index" },
+      { property: "og:description", content: "10 U.S.-operating companies scored 0–100 on what they give back. Same published rules for every company, every number linked to its source." },
+      { property: "og:type", content: "website" },
+      { property: "og:url", content: "https://wesee-transparency-hub.vercel.app/companies" },
+      { property: "og:image", content: "https://wesee-transparency-hub.vercel.app/og-image.svg" },
+      { property: "og:image:type", content: "image/svg+xml" },
+      { property: "og:image:width", content: "1200" },
+      { property: "og:image:height", content: "630" },
+      { property: "og:image:alt", content: "WeSee — How much do they give back to America? Companies scored 0-100. Every number traces to its source." },
+      { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:title", content: "Companies — WeSee Transparency Index" },
+      { name: "twitter:description", content: "10 U.S.-operating companies scored 0–100 on what they give back. Same published rules for every company, every number linked to its source." },
+      { name: "twitter:image", content: "https://wesee-transparency-hub.vercel.app/og-image.svg" },
+      { name: "twitter:image:alt", content: "WeSee — How much do they give back to America? Companies scored 0-100. Every number traces to its source." },
     ],
-    links: [{ rel: "canonical", href: "/companies" }],
+    links: [{ rel: "canonical", href: "https://wesee-transparency-hub.vercel.app/companies" }],
   }),
 });
 
